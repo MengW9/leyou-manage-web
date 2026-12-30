@@ -103,6 +103,8 @@
       removeSingle() {
         this.dialogImageUrl = "";
         this.$refs.singleUpload.clearFiles();
+        // Why: 删除单图时需同步向父组件 emit 空值，否则 v-model 仍保留已删除 URL
+        this.$emit("input", "");
       }
     },
     watch: {
@@ -113,11 +115,12 @@
             return;
           }
           if (this.multiple) {
-            this.fileList = val.map(f => {
-              return {response: f,url:f}
-            });
+            // Why: 兜底空值/非数组，避免 val 为 null 或 undefined 时调用 map 抛 TypeError
+            this.fileList = Array.isArray(val) ? val.map(f => {
+              return {response: f, url: f}
+            }) : [];
           } else {
-            this.dialogImageUrl = val;
+            this.dialogImageUrl = val || "";
           }
         }
       }
